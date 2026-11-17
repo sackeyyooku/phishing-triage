@@ -1,0 +1,10 @@
+# Allowlist for domains that must not raise URL-based signals or consume lookup quota.
+# Rules, enforced in code:
+#   * every entry needs an owner, a reason and an expiry date, or the file is rejected;
+#   * expired entries stop applying (and are reported in the queue);
+#   * a domain matches itself and its subdomains only, never a whole TLD or a look-alike.
+domains:
+  - domain: example-corp.test
+    owner: soc-team@example-corp.test
+    reason: Our own domain; internal links are expected
+    expires: 2027-06-30

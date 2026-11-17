@@ -1,0 +1,72 @@
+# Transparent, additive scoring. Every rule has a weight here; each rule counts at most once per email.
+# Tune these numbers against your own false-positive and false-negative history.
+thresholds:
+  malicious: 70      # score >= this  -> malicious   (P1)
+  suspicious: 35     # score >= this  -> suspicious  (P2); below -> likely-benign (P3)
+
+sla_hours:           # time allowed to work the case, in calendar hours
+  P1: 4
+  P2: 24
+  P3: 72
+
+limits:              # indicators enriched per email (protects free-tier quotas)
+  max_urls: 3
+  max_domains: 3
+  max_files: 3
+  max_ips: 2
+
+tiers:               # how many engines / what confidence counts as "high"
+  vt_url_high: 3
+  vt_file_high: 5
+  vt_file_force: 10  # at least this many engines flag an attachment -> verdict forced to malicious
+  abuse_high: 75
+  abuse_medium: 25
+
+weights:
+  # --- sender and authentication
+  AUTH_DMARC_FAIL: 15
+  AUTH_SPF_FAIL: 10
+  AUTH_SPF_SOFTFAIL: 5
+  AUTH_DKIM_FAIL: 5
+  REPLYTO_MISMATCH: 10
+  RETURNPATH_MISMATCH: 5
+  BRAND_IMPERSONATION: 20
+  LOOKALIKE_DOMAIN: 25
+  # --- links
+  LINK_TEXT_MISMATCH: 20
+  URL_SHORTENER: 8
+  URL_IP_HOST: 15
+  URL_PUNYCODE: 12
+  URL_USERINFO: 15
+  URL_RECIPIENT_EMBEDDED: 5
+  # --- language
+  URGENCY_LANGUAGE: 8
+  CREDENTIAL_LANGUAGE: 12
+  PAYMENT_LANGUAGE: 20
+  # --- attachments
+  ATTACH_HTML: 15
+  ATTACH_EXECUTABLE: 30
+  ATTACH_MACRO: 20
+  ATTACH_DOUBLE_EXTENSION: 25
+  ATTACH_ARCHIVE: 10
+  # --- threat intelligence (highest tier per family counts)
+  INTEL_VT_URL_HIGH: 40
+  INTEL_VT_URL_LOW: 20
+  INTEL_VT_URL_SUSPICIOUS: 10
+  INTEL_VT_FILE_HIGH: 50
+  INTEL_VT_FILE_LOW: 25
+  INTEL_URLSCAN_MALICIOUS: 35
+  INTEL_ABUSEIPDB_HIGH: 25
+  INTEL_ABUSEIPDB_MEDIUM: 10
+
+shorteners:
+  - bit.ly
+  - tinyurl.com
+  - t.co
+  - goo.gl
+  - is.gd
+  - ow.ly
+  - buff.ly
+  - rebrand.ly
+  - cutt.ly
+  - shorturl.at
