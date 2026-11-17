@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1. Setup (create .venv, install dependencies)", "type": "shell", "command": "make setup", "problemMatcher": [] },
+    { "label": "2. Run the tests", "type": "shell", "command": "make test", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
+    { "label": "3. Demo: triage the sample emails (no API keys needed)", "type": "shell", "command": "make demo", "problemMatcher": [] },
+    { "label": "4. Check my API keys", "type": "shell", "command": "make keys", "problemMatcher": [] },
+    { "label": "5. Triage my inbox folder (live lookups)", "type": "shell", "command": "make live", "problemMatcher": [] },
+    { "label": "6. Regenerate docs/demo", "type": "shell", "command": "make docs", "problemMatcher": [] }
+  ]
+}
