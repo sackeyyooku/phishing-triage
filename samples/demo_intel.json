@@ -1,0 +1,119 @@
+[
+  {
+    "provider": "virustotal",
+    "kind": "file",
+    "indicator": "845b26c529d21533dd3ba1288d502a195432fe8dc5e2e7ba0ae7dd0d182567b8",
+    "level": "malicious",
+    "stats": {
+      "malicious": 12,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 58,
+      "threat_label": "trojan.phish/html"
+    },
+    "detail": "12 of 70 engines flag it malicious, 0 suspicious"
+  },
+  {
+    "provider": "virustotal",
+    "kind": "file",
+    "indicator": "c1d1746c57d991dd9111dcad5e65b3edc21cc3aa541bd684452cbcb603031dfc",
+    "level": "malicious",
+    "stats": {
+      "malicious": 7,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "threat_label": "trojan.downloader/macro"
+    },
+    "detail": "7 of 70 engines flag it malicious, 0 suspicious"
+  },
+  {
+    "provider": "virustotal",
+    "kind": "url",
+    "indicator": "https://micros0ft-support.test/login?u=alice%40example-corp.test",
+    "level": "malicious",
+    "stats": {
+      "malicious": 14,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 56
+    },
+    "detail": "14 of 70 engines flag it malicious, 0 suspicious"
+  },
+  {
+    "provider": "virustotal",
+    "kind": "url",
+    "indicator": "https://micros0ft-support.test/verify?id=7f3a91",
+    "level": "malicious",
+    "stats": {
+      "malicious": 9,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61
+    },
+    "detail": "9 of 70 engines flag it malicious, 0 suspicious"
+  },
+  {
+    "provider": "virustotal",
+    "kind": "url",
+    "indicator": "https://docusign-secure-sign.test/review?doc=PA-2291",
+    "level": "malicious",
+    "stats": {
+      "malicious": 2,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 68
+    },
+    "detail": "2 of 70 engines flag it malicious, 0 suspicious"
+  },
+  {
+    "provider": "urlscan",
+    "kind": "domain",
+    "indicator": "micros0ft-support.test",
+    "level": "malicious",
+    "stats": {
+      "scans_on_record": 6,
+      "scans_checked": 3,
+      "malicious": 3
+    },
+    "detail": "3 of 3 recent scans judged malicious (6 on record)"
+  },
+  {
+    "provider": "urlscan",
+    "kind": "domain",
+    "indicator": "docusign-secure-sign.test",
+    "level": "malicious",
+    "stats": {
+      "scans_on_record": 2,
+      "scans_checked": 2,
+      "malicious": 1
+    },
+    "detail": "1 of 2 recent scans judged malicious (2 on record)"
+  },
+  {
+    "provider": "abuseipdb",
+    "kind": "ip",
+    "indicator": "203.0.113.45",
+    "level": "malicious",
+    "stats": {
+      "abuse_confidence": 87,
+      "total_reports": 143,
+      "country": "NL",
+      "isp": "Example Hosting"
+    },
+    "detail": "abuse confidence 87% from 143 reports in 90 days"
+  },
+  {
+    "provider": "abuseipdb",
+    "kind": "ip",
+    "indicator": "198.51.100.99",
+    "level": "clean",
+    "stats": {
+      "abuse_confidence": 12,
+      "total_reports": 3,
+      "country": "DE",
+      "isp": "Example Hosting"
+    },
+    "detail": "abuse confidence 12% from 3 reports in 90 days"
+  }
+]

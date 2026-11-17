@@ -1,0 +1,26 @@
+Received: from mail.example-shop.test ([203.0.113.10]) by mx.example-corp.test with ESMTPS; Fri, 13 Nov 2026 08:00:30 +0000
+Authentication-Results: mx.example-corp.test; spf=pass smtp.mailfrom=updates.example-shop.test; dkim=pass header.d=example-shop.test; dmarc=pass header.from=example-shop.test
+Return-Path: <bounce@updates.example-shop.test>
+From: Example Shop <news@updates.example-shop.test>
+To: alice@example-corp.test
+Subject: Our autumn range is here
+Date: Fri, 13 Nov 2026 08:00:00 +0000
+Message-ID: <newsletter-2026-11@updates.example-shop.test>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hello Alice,
+
+Our autumn range is now in store. Browse it here: https://www.example-shop.test/autumn
+
+Unsubscribe: https://www.example-shop.test/unsubscribe
+--b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Hello Alice,</p><p>Our autumn range is now in store.</p><p><a href="https://www.example-shop.test/autumn">Browse the autumn range</a></p><p><a href="https://www.example-shop.test/unsubscribe">Unsubscribe</a></p></body></html>
+--b1--

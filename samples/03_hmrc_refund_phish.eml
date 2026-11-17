@@ -1,0 +1,14 @@
+Received: from mail.tax-refund-service.test ([198.51.100.23]) by mx.example-corp.test; Fri, 13 Nov 2026 09:20:10 +0000
+Authentication-Results: mx.example-corp.test; spf=softfail smtp.mailfrom=tax-refund-service.test; dkim=none; dmarc=none
+From: HMRC Tax Refund <refunds@tax-refund-service.test>
+To: bob@example-corp.test
+Subject: You are due a tax refund
+Date: Fri, 13 Nov 2026 09:19:00 +0000
+Message-ID: <hmrc-phish-0001@tax-refund-service.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+You are eligible for a tax refund of £312.40.
+
+Confirm your bank details within 24 hours to receive it: https://bit.ly/hmrc-refund-demo-2026

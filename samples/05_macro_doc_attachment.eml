@@ -1,0 +1,25 @@
+Received: from mail.contracts-portal.test ([198.51.100.140]) by mx.example-corp.test; Fri, 13 Nov 2026 10:40:00 +0000
+Authentication-Results: mx.example-corp.test; spf=pass smtp.mailfrom=contracts-portal.test; dkim=pass header.d=contracts-portal.test; dmarc=pass header.from=contracts-portal.test
+Return-Path: <legal@contracts-portal.test>
+From: Legal Dept <legal@contracts-portal.test>
+Reply-To: legal-reply@mailbox-help.test
+To: dave@example-corp.test
+Subject: Updated contract for signature
+Date: Fri, 13 Nov 2026 10:39:00 +0000
+Message-ID: <contract-0001@contracts-portal.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b5"
+
+--b5
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Please review and sign the updated contract. Action required before Friday.
+--b5
+Content-Type: application/vnd.ms-word.document.macroEnabled.12; name="Contract_Update.docm"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Contract_Update.docm"
+
+UEsDBFNZTlRIRVRJQy1QTEFDRUhPTERFUjogbm90IGEgcmVhbCBkb2N1bWVudCwgY29udGFpbnMg
+bm8gbWFjcm8=
+--b5--
