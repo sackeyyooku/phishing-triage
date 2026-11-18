@@ -47,6 +47,18 @@ Every point of every score traces to a named signal with its evidence, for examp
 
 Terminal equivalents: `make setup`, `make test`, `make demo`, `make keys`, `make live`.
 
+## Verified against the live services
+
+| Indicator | Result |
+|---|---|
+| EICAR antivirus test file (SHA-256) | VirusTotal: malicious, 60 of 74 engines, label `virus.eicar/test` |
+| Antivirus test URL (looked up, never opened) | VirusTotal: malicious, 18 of 93 engines |
+| `example.com` | VirusTotal and urlscan.io: clean |
+| `8.8.8.8` | AbuseIPDB: clean (confidence 0% despite 198 reports) |
+
+The first live run also exposed four issues (a provider rejecting an indicator was reported as a failure, one or two engine
+hits were labelled "malicious", confidence wording on clean mail, a misleading score-cap note), all fixed with regression tests.
+
 ## Design decisions
 
 - **Lookups only, never submissions.** Phishing links often embed the victim's email address. Submitting them to a public
@@ -75,9 +87,9 @@ are git-ignored because real reports contain personal data.
 
 ## Limitations (read these)
 
-- **The live providers have not been run against the real APIs by the author's test suite.** They are written against the
-  public API documentation and tested with API-shaped responses. Run `check-keys`, then a small live triage, before trusting
-  them; any mismatch will show up as an `error` in the case's intelligence table.
+- **Live lookups are verified on a small scale only.** VirusTotal (URLs, files, domains), urlscan.io and AbuseIPDB were run
+  live and parsed correctly, including real detections ([evidence](docs/live-verification.md)). Not yet exercised: long
+  runs that exhaust free-tier quotas (that path is tested with fake responses) and a real phishing campaign.
 - Scoring weights are starting points, not tuned on real data. The brand list and language phrases are small starter sets.
 - It does not follow redirects, expand short links, open attachments or analyse their content, and business-email-compromise
   messages with no links or attachments are only weakly detected.
@@ -90,8 +102,8 @@ are git-ignored because real reports contain personal data.
 - [x] Look-alike, brand and link-mismatch detection; attachment risk classes
 - [x] VirusTotal, urlscan.io and AbuseIPDB lookups with rate limiting, caching and a circuit breaker
 - [x] Explainable scoring with priority and SLA due date; duplicate and campaign grouping
-- [x] Offline demo mode with recorded synthetic intelligence; 94 tests, no network needed
-- [ ] First verified live run (see Limitations)
+- [x] Offline demo mode with recorded synthetic intelligence; 103 tests, no network needed
+- [x] Verified live run against all three providers ([evidence](docs/live-verification.md))
 - [ ] IMAP mailbox ingestion
 - [ ] Ticket output to GitHub Issues, TheHive or Jira
 - [ ] Redirect expansion and attachment detonation in a sandbox

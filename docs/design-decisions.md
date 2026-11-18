@@ -32,6 +32,19 @@ inner message and records who reported it, instead of scoring the wrapper.
 **Campaigns and duplicates.** The case ID derives from the Message-ID (or the file hash), so the same message reported twice is
 one case. Non-benign cases sharing a sender or link domain are grouped into a campaign, so one action can cover many reports.
 
+## Findings from the live runs
+
+Running against the real services, not just fakes, changed the design in four places:
+
+- **A provider rejecting an indicator is not a failure.** VirusTotal answers HTTP 400 for a reserved `.test` hostname. That is
+  now the status `invalid`, counted as a completed lookup, so the report no longer warns that "lookups did not complete".
+- **Single-engine hits are noise.** `bit.ly` showed 2 of 92 engines flagging it. Only 3 or more engines now earn the label
+  "malicious"; 1 or 2 are "suspicious" and still score at the low tier. Domain reputation is shown but never scored, because
+  shorteners and large platforms always collect a few detections.
+- **Use confidence, not report counts.** `8.8.8.8` has 198 abuse reports yet 0% confidence. Scoring reads AbuseIPDB's
+  confidence value, never the raw count.
+- **Confidence describes the verdict, not the threat.** A clean email with clean intelligence is now "high" confidence benign.
+
 ## Testing approach
 
 - Unit tests for every module; provider tests use API-shaped responses and a fake HTTP client.
@@ -43,7 +56,7 @@ one case. Non-benign cases sharing a sender or link domain are grouped into a ca
 
 ## Known weaknesses
 
-- Live providers are unverified against the real services (see README).
+- Live providers are verified on a small scale only, not at volume (see `live-verification.md`).
 - Weights, phrase lists and the brand list are starter values, not tuned on real traffic.
 - No redirect following, no attachment content analysis, weak coverage of link-free business email compromise.
 - The tiny public-suffix list can mis-group unusual domains.
