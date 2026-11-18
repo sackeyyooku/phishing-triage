@@ -13,6 +13,10 @@ import re
 from ..models import IntelResult
 from .base import Http, RateLimiter
 
+# One or two engines flagging something is a common false positive (a live run showed bit.ly with 2 of 92),
+# so only this many detections earn the label "malicious". Lower counts are labelled "suspicious".
+MALICIOUS_MIN_ENGINES = 3
+
 _HOST = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$", re.I)
 
 
@@ -20,6 +24,8 @@ def _status_result(name: str, kind: str, indicator: str, status: int) -> IntelRe
     """Common handling for non-success HTTP statuses (never includes request details)."""
     if status == 404:
         return IntelResult(name, kind, indicator, "not_found", detail="no record")
+    if status in (400, 422):
+        return IntelResult(name, kind, indicator, "invalid", detail="rejected as an invalid indicator by the provider")
     if status == 429:
         return IntelResult(name, kind, indicator, "rate_limited", detail="rate or quota limit reached")
     if status in (401, 403):
@@ -57,7 +63,8 @@ class VirusTotal:
             return IntelResult(self.name, kind, indicator, "error", detail="unexpected response shape")
         malicious, suspicious = int(stats.get("malicious", 0)), int(stats.get("suspicious", 0))
         total = sum(int(v) for v in stats.values())
-        level = "malicious" if malicious else "suspicious" if suspicious else "clean" if total else "unknown"
+        level = ("malicious" if malicious >= MALICIOUS_MIN_ENGINES else "suspicious" if malicious or suspicious
+                 else "clean" if total else "unknown")
         label = (attrs.get("popular_threat_classification") or {}).get("suggested_threat_label")
         if label:
             stats["threat_label"] = label

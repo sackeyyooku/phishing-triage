@@ -48,7 +48,8 @@ def render_case_md(case: Case) -> str:
         lines += ["| Points | Signal | Evidence |", "|---:|---|---|"]
         for s in a.reasons:
             lines.append(f"| +{s.points} | `{s.id}` | {clean_cell('; '.join(s.evidence), 400)} |")
-        lines += ["", f"Total {sum(s.points for s in a.reasons)} points, capped at 100."
+        raw = sum(s.points for s in a.reasons)
+        lines += ["", f"Total {raw} points" + (", capped at 100." if raw > 100 else ".")
                   + (" A strong threat-intelligence hit forced the verdict." if any(s.force_malicious for s in a.reasons) else "")]
     else:
         lines.append("No risk signals fired.")

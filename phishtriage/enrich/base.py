@@ -148,6 +148,6 @@ class Enricher:
             return IntelResult(provider.name, kind, indicator, "error", detail=f"provider failure ({type(exc).__name__})")
         if result.status == "rate_limited":
             self.disabled.add(provider.name)
-        if result.status in ("ok", "not_found"):
+        if result.status in ("ok", "not_found", "invalid"):
             self.cache.set(key, {"status": result.status, "level": result.level, "stats": result.stats, "detail": result.detail})
         return result

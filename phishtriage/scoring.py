@@ -67,6 +67,17 @@ def intel_signals(results: list[IntelResult], settings: Settings) -> list[Signal
     return signals
 
 
+def _confidence(verdict, score, signals, isigs, forced, intel_used, th) -> str:
+    """How sure we are of the verdict itself (not how likely the email is to be malicious)."""
+    if verdict == "malicious":
+        return "high" if forced or any(s.points >= 25 for s in isigs) or len(signals) >= 4 else "medium"
+    if verdict == "suspicious":
+        return "medium" if intel_used or len(signals) >= 3 else "low"
+    if score == 0:
+        return "high" if intel_used else "medium"
+    return "low" if score >= th["suspicious"] - 10 else "medium"
+
+
 def assess(email_signals: list[Signal], intel: list[IntelResult], settings: Settings, now: datetime) -> Assessment:
     isigs = intel_signals(intel, settings)
     signals = sorted(email_signals + isigs, key=lambda s: (-s.points, s.id))
@@ -79,21 +90,15 @@ def assess(email_signals: list[Signal], intel: list[IntelResult], settings: Sett
     if forced:
         score = max(score, th["malicious"])
 
-    if forced or any(s.points >= 25 for s in isigs):
-        confidence = "high"
-    elif verdict == "malicious" and len(signals) >= 4:
-        confidence = "high"
-    elif score >= th["suspicious"]:
-        confidence = "medium"
-    else:
-        confidence = "low"
+    intel_used = any(r.status == "ok" for r in intel)
+    confidence = _confidence(verdict, score, signals, isigs, forced, intel_used, th)
 
     priority = PRIORITY[verdict]
     hours = int(settings.sla_hours[priority])
     return Assessment(
         score=score, verdict=verdict, confidence=confidence, reasons=signals,
-        intel_used=any(r.status == "ok" for r in intel),
-        intel_complete=bool(intel) and all(r.status in ("ok", "not_found") for r in intel),
+        intel_used=intel_used,
+        intel_complete=bool(intel) and all(r.status in ("ok", "not_found", "invalid") for r in intel),
         priority=priority, due=(now + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ"),
         sla_hours=hours, actions=ACTIONS[verdict],
     )
