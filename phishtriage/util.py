@@ -59,7 +59,18 @@ def redact(text: str, secrets: list[str]) -> str:
     return text
 
 
+_MD_SPECIAL = re.compile(r"([\\`*_\[\]()<>|#!~])")
+
+
 def clean_cell(text: str, limit: int = 120) -> str:
-    """Make arbitrary email text safe for a single markdown table cell."""
-    text = re.sub(r"[\x00-\x1f\x7f]+", " ", text or "").replace("|", "\\|").strip()
-    return text if len(text) <= limit else text[: limit - 1] + "…"
+    """Make attacker-controlled text safe to print in a markdown report.
+
+    It removes control characters, shortens, defangs any URL, and escapes markdown so a subject line such as
+    "[click here](https://evil.test)" or "<img src=x>" cannot turn into a live link or tag in a preview.
+    The defanged form "[.]" is kept readable.
+    """
+    text = re.sub(r"[\x00-\x1f\x7f]+", " ", text or "").strip()
+    if len(text) > limit:
+        text = text[: limit - 1] + "…"
+    text = re.sub(r"(?i)https?://\S+", lambda m: defang(m.group(0)), text)
+    return _MD_SPECIAL.sub(r"\\\1", text.replace("[.]", "\x00")).replace("\x00", "[.]")

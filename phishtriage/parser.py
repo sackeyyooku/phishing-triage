@@ -13,6 +13,7 @@ from email.utils import getaddresses, parseaddr, parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
+from .inspect_html import inspect_html, is_html_like
 from .models import Attachment, Link, ParsedEmail
 
 _IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
@@ -128,7 +129,15 @@ def parse_eml(path: Path) -> ParsedEmail:
             if disposition == "inline" and ctype.startswith("image/"):
                 continue
             data = part.get_payload(decode=True) or b""
-            attachments.append(Attachment(filename or "(unnamed)", ctype, len(data), hashlib.sha256(data).hexdigest()))
+            name = filename or "(unnamed)"
+            info = inspect_html(data) if is_html_like(name, ctype) else None
+            attachments.append(Attachment(
+                name, ctype, len(data), hashlib.sha256(data).hexdigest(),
+                has_password_field=bool(info and info.has_password_field),
+                obfuscation=tuple(info.obfuscation) if info else (),
+                link_count=len(info.links) if info else 0))
+            if info:
+                links.extend(info.links)
         elif ctype == "text/plain":
             body = _text_of(part)
             texts.append(body)

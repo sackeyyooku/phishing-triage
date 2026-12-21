@@ -10,6 +10,9 @@ class Attachment:
     content_type: str
     size: int
     sha256: str
+    has_password_field: bool = False          # HTML attachment with a password input (offline phishing page)
+    obfuscation: tuple[str, ...] = ()         # script techniques seen in an HTML attachment
+    link_count: int = 0                       # links found inside an HTML attachment
 
 
 @dataclass(frozen=True)
@@ -50,6 +53,11 @@ class Indicators:
     ips: list[str] = field(default_factory=list)
     files: list[Attachment] = field(default_factory=list)
     allowlisted: list[str] = field(default_factory=list)   # URL hosts skipped by the allowlist
+    withheld_urls: list[str] = field(default_factory=list)  # URLs that embed a recipient address: never sent to third parties
+
+    @property
+    def lookup_urls(self) -> list[str]:
+        return [u for u in self.urls if u not in self.withheld_urls]
 
 
 @dataclass
@@ -95,3 +103,4 @@ class Case:
     intel: list[IntelResult]
     assessment: Assessment
     campaign: str | None = None
+    attack: list[dict] = field(default_factory=list)

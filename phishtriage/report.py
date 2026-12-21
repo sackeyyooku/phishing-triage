@@ -5,6 +5,7 @@ import json
 from dataclasses import asdict
 
 from .models import Case
+from .attack import technique_url
 from .util import clean_cell, defang
 
 BADGE = {"malicious": "🔴 MALICIOUS", "suspicious": "🟠 SUSPICIOUS", "likely-benign": "🟢 LIKELY BENIGN"}
@@ -60,10 +61,18 @@ def render_case_md(case: Case) -> str:
     elif not a.intel_complete:
         lines += ["", "> ⚠️ Some lookups did not complete (rate limit, error or disabled); see the table below."]
 
+    if case.attack:
+        lines += ["", "## MITRE ATT&CK (indicative)", "",
+                  "Techniques this email is consistent with. This is context for the analyst, not proof.", "",
+                  "| Technique | Name | Because |", "|---|---|---|"]
+        lines += [f"| [{t['id']}]({technique_url(t['id'])}) | {t['name']} | {', '.join(f'`{b}`' if b.isupper() else b for b in t['because'])} |"
+                  for t in case.attack]
+
     lines += ["", "## Indicators", ""]
     ind = case.indicators
     lines += ["| Type | Indicator |", "|---|---|"]
-    lines += [f"| URL | `{defang(u)}` |" for u in ind.urls] or []
+    lines += [f"| URL | `{defang(u.split('?')[0] + '?…' if u in ind.withheld_urls else u)}`"
+              + (" (not sent to any third party: it embeds the recipient's address)" if u in ind.withheld_urls else "") + " |" for u in ind.urls]
     lines += [f"| Domain | `{defang(d)}` |" for d in ind.domains]
     lines += [f"| IP | `{defang(i)}` |" for i in ind.ips]
     lines += [f"| Attachment | {clean_cell(f.filename)} · {f.content_type} · {f.size} bytes · sha256 `{f.sha256}` |" for f in ind.files]
@@ -100,10 +109,10 @@ def case_to_dict(case: Case) -> dict:
                   "reported_by": p.reported_by, "auth": p.auth, "source_file": p.path},
         "signals": [{"id": s.id, "points": s.points, "evidence": s.evidence, "category": s.category,
                      "forced": s.force_malicious} for s in a.reasons],
-        "indicators": {"urls": case.indicators.urls, "domains": case.indicators.domains, "ips": case.indicators.ips,
+        "indicators": {"urls": case.indicators.urls, "withheld_urls": case.indicators.withheld_urls, "domains": case.indicators.domains, "ips": case.indicators.ips,
                        "files": [asdict(f) for f in case.indicators.files]},
         "intel": [asdict(r) for r in case.intel],
-        "actions": a.actions,
+        "actions": a.actions, "attack": case.attack,
     }
 
 
@@ -112,12 +121,12 @@ def render_case_json(case: Case) -> str:
 
 
 def render_queue_md(cases: list[Case], campaigns: list[dict], duplicates: list[tuple[str, str]],
-                    warnings: list[str], generated: str) -> str:
-    order = sorted(cases, key=lambda c: (c.assessment.priority, c.assessment.due, c.case_id))
+                    warnings: list[str], generated: str, failures: list[tuple[str, str]] | None = None) -> str:
+    order = sorted(cases, key=lambda c: (c.assessment.priority, -c.assessment.score, c.assessment.due, c.case_id))
     counts = {v: sum(c.assessment.verdict == v for c in cases) for v in BADGE}
     lines = [
         "# Triage queue", "",
-        f"_Generated {generated}. Highest priority first, then earliest due._", "",
+        f"_Generated {generated}. Highest priority first, then strongest evidence._", "",
         f"**{len(cases)} cases** · {counts['malicious']} malicious · {counts['suspicious']} suspicious · "
         f"{counts['likely-benign']} likely benign · {len(duplicates)} duplicate reports skipped", "",
         "| Priority | Case | Verdict | Score | Due (UTC) | From | Subject |", "|---|---|---|---:|---|---|---|",
@@ -136,6 +145,10 @@ def render_queue_md(cases: list[Case], campaigns: list[dict], duplicates: list[t
         lines.append("No campaigns: no two non-benign cases share a sender or link domain.")
     if duplicates:
         lines += ["", "## Duplicate reports (skipped)", ""] + [f"- `{path}` duplicates {cid}" for cid, path in duplicates]
+    if failures:
+        lines += ["", "## Files that could not be analysed", "",
+                  "These were skipped. They are listed so a hostile or broken file cannot make a report vanish quietly.", ""]
+        lines += [f"- `{clean_cell(path, 200)}`: {reason}" for path, reason in failures]
     if warnings:
         lines += ["", "## Configuration warnings", ""] + [f"- {w}" for w in warnings]
     return "\n".join(lines) + "\n"

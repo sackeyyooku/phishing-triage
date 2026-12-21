@@ -39,6 +39,10 @@ class Settings:
     brands: list[Brand]
     allowlist: list[AllowEntry] = field(default_factory=list)
     allowlist_warnings: list[str] = field(default_factory=list)
+    shared_infrastructure: tuple = ()
+    attack_version: str = ""
+    attack_techniques: dict = field(default_factory=dict)
+    attack_rules: list = field(default_factory=list)
 
     def weight(self, rule_id: str) -> int:
         return int(self.weights[rule_id])
@@ -75,11 +79,14 @@ def load_settings(today: date | None = None, config_dir: Path | None = None) -> 
     brands = [Brand(b["name"], tuple(t.lower() for t in b["terms"]), tuple(d.lower() for d in b["domains"]),
                     tuple(label.lower() for label in b["labels"])) for b in brands_raw]
     allow, warnings = load_allowlist(config_dir / "allowlist.yml", today)
+    attack = yaml.safe_load((config_dir / "attack_mapping.yml").read_text(encoding="utf-8"))
     return Settings(
         thresholds=scoring["thresholds"], sla_hours=scoring["sla_hours"], limits=scoring["limits"],
         tiers=scoring["tiers"], weights=scoring["weights"],
         shorteners={s.lower() for s in scoring["shorteners"]}, brands=brands,
         allowlist=allow, allowlist_warnings=warnings,
+        shared_infrastructure=tuple(d.lower() for d in scoring.get("shared_infrastructure", [])),
+        attack_version=str(attack["attack_version"]), attack_techniques=attack["techniques"], attack_rules=attack["rules"],
     )
 
 

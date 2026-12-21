@@ -2,7 +2,9 @@
 # Tune these numbers against your own false-positive and false-negative history.
 thresholds:
   malicious: 70      # score >= this  -> malicious   (P1)
-  suspicious: 35     # score >= this  -> suspicious  (P2); below -> likely-benign (P3)
+  suspicious: 20     # score >= this  -> suspicious  (P2); below -> likely-benign (P3). Chosen from the
+                     # development ROC as the lowest threshold with a false-positive rate of 2% or less
+                     # (see docs/evaluation.md); it was 35 before real data showed that was too conservative.
 
 sla_hours:           # time allowed to work the case, in calendar hours
   P1: 4
@@ -29,22 +31,28 @@ weights:
   AUTH_SPF_SOFTFAIL: 5
   AUTH_DKIM_FAIL: 5
   REPLYTO_MISMATCH: 10
-  RETURNPATH_MISMATCH: 5
+  RETURNPATH_MISMATCH: 2            # weak: mailing lists and bulk senders legitimately differ
   BRAND_IMPERSONATION: 20
   LOOKALIKE_DOMAIN: 25
   # --- links
-  LINK_TEXT_MISMATCH: 20
+  LINK_TEXT_MISMATCH: 8             # weak alone: legitimate newsletters use tracking redirects
+  LINK_TEXT_BRAND_MISMATCH: 20      # the link text shows a brand's real domain but the link goes elsewhere
   URL_SHORTENER: 8
   URL_IP_HOST: 15
   URL_PUNYCODE: 12
   URL_USERINFO: 15
-  URL_RECIPIENT_EMBEDDED: 5
+  URL_RECIPIENT_EMBEDDED: 2         # weak: legitimate unsubscribe and tracking links do this too
+  URL_SHARED_HOSTING: 8             # link hosted on a service anyone can publish on
+  SENDER_SHARED_INFRASTRUCTURE: 10  # sender uses a free tenant or hosting domain, not a domain of its own
+  DISPLAY_NAME_EMAIL_SPOOF: 15      # display name contains an address on a different domain
   # --- language
   URGENCY_LANGUAGE: 8
   CREDENTIAL_LANGUAGE: 12
   PAYMENT_LANGUAGE: 20
   # --- attachments
   ATTACH_HTML: 15
+  ATTACH_HTML_CREDENTIAL_FORM: 25   # an HTML attachment that contains a password field
+  ATTACH_HTML_OBFUSCATION: 10       # two or more of atob, eval, Blob, msSaveBlob... in an attachment's script
   ATTACH_EXECUTABLE: 30
   ATTACH_MACRO: 20
   ATTACH_DOUBLE_EXTENSION: 25
@@ -70,3 +78,25 @@ shorteners:
   - rebrand.ly
   - cutt.ly
   - shorturl.at
+
+# Services anyone can publish or send from. Brands own none of these, so they are never "look-alikes", and a link or
+# sender here is weak evidence (attackers use free tenants and hosting) but never proof.
+shared_infrastructure:
+  - onmicrosoft.com
+  - storage.googleapis.com
+  - storage.cloud.google.com
+  - firebaseapp.com
+  - web.app
+  - pages.dev
+  - workers.dev
+  - weebly.com
+  - wixsite.com
+  - blogspot.com
+  - herokuapp.com
+  - vercel.app
+  - netlify.app
+  - glitch.me
+  - github.io
+  - 000webhostapp.com
+  - ipfs.io
+  - amazonaws.com

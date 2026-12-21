@@ -1,9 +1,10 @@
 """Turn a parsed email into the indicators worth looking up, in priority order."""
 from __future__ import annotations
 
+import base64
 import ipaddress
 import re
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from .config import Settings
 from .models import Indicators, Link, ParsedEmail
@@ -63,7 +64,7 @@ def url_flags(url: str, settings: Settings) -> set[str]:
 
 def text_mismatch(link: Link, settings: Settings) -> tuple[str, str] | None:
     """Anchor text that shows one domain while the href goes to another."""
-    if link.source != "html-a" or not link.text:
+    if link.source not in ("html-a", "attachment-a") or not link.text:
         return None
     shown = _TEXT_DOMAIN.match(link.text.strip())
     target_host = url_host(unwrap(link.url))
@@ -73,6 +74,16 @@ def text_mismatch(link: Link, settings: Settings) -> tuple[str, str] | None:
     if registered_domain(shown_host) != registered_domain(target_host):
         return shown_host, target_host
     return None
+
+
+def embeds_recipient(url: str, recipients: list[str]) -> bool:
+    """True if the URL carries a recipient's address, plain, percent-encoded or base64."""
+    haystack = unquote(url).lower()
+    for rcpt in recipients:
+        variants = {rcpt, base64.b64encode(rcpt.encode()).decode().rstrip("=").lower()}
+        if any(v and v in haystack for v in variants):
+            return True
+    return False
 
 
 def build_indicators(parsed: ParsedEmail, settings: Settings) -> Indicators:
@@ -109,4 +120,5 @@ def build_indicators(parsed: ParsedEmail, settings: Settings) -> Indicators:
     for host in hosts:
         if is_ip(host) and host not in ips:
             ips.append(host)
-    return Indicators(urls=urls, domains=domains, ips=ips, files=list(parsed.attachments), allowlisted=allowlisted)
+    withheld = [u for u in urls if embeds_recipient(u, parsed.to)]
+    return Indicators(urls=urls, domains=domains, ips=ips, files=list(parsed.attachments), allowlisted=allowlisted, withheld_urls=withheld)

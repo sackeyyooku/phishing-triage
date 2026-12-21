@@ -119,7 +119,7 @@ class Enricher:
     def plan(self, ind: Indicators) -> list[tuple[str, str]]:
         lim = self.limits
         return (
-            [("url", u) for u in ind.urls[: lim["max_urls"]]]
+            [("url", u) for u in ind.lookup_urls[: lim["max_urls"]]]
             + [("domain", d) for d in ind.domains[: lim["max_domains"]]]
             + [("file", f.sha256) for f in ind.files[: lim["max_files"]]]
             + [("ip", ip) for ip in ind.ips[: lim["max_ips"]]]

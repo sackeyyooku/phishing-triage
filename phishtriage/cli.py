@@ -98,17 +98,19 @@ def cmd_triage(args) -> int:
         print("No .eml files found.", file=sys.stderr)
         return 2
     enricher = Enricher(providers, settings.limits, cache)
-    cases, duplicates, campaigns = triage(files, settings, enricher, now)
+    cases, duplicates, campaigns, failures = triage(files, settings, enricher, now)
     out = Path(args.out)
-    write_outputs(cases, duplicates, campaigns, settings, out, tuple(args.formats.split(",")), now)
+    write_outputs(cases, duplicates, campaigns, settings, out, tuple(args.formats.split(",")), now, failures)
 
-    order = sorted(cases, key=lambda c: (c.assessment.priority, c.assessment.due, c.case_id))
+    order = sorted(cases, key=lambda c: (c.assessment.priority, -c.assessment.score, c.assessment.due, c.case_id))
     print(f"{'PRI':3s} {'CASE':14s} {'VERDICT':14s} {'SCORE':>5s}  SUBJECT")
     for c in order:
         a = c.assessment
         print(f"{a.priority:3s} {c.case_id:14s} {a.verdict:14s} {a.score:5d}  {c.parsed.subject[:60]}")
     print(f"\n{len(cases)} cases, {len(campaigns)} campaigns, {len(duplicates)} duplicates skipped -> {out}/queue.md")
-    return 0
+    for path, reason in failures:
+        print(f"could not analyse {path}: {reason}", file=sys.stderr)
+    return 1 if failures else 0
 
 
 def main(argv: list[str] | None = None) -> int:
