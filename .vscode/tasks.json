@@ -1,21 +1,88 @@
 {
   "version": "2.0.0",
   "tasks": [
-    { "label": "1. Setup (create .venv, install dependencies)", "type": "shell", "command": "make setup", "problemMatcher": [] },
-    { "label": "2. Run the tests", "type": "shell", "command": "make test", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
-    { "label": "3. Demo: triage the sample emails (no API keys needed)", "type": "shell", "command": "make demo", "problemMatcher": [] },
-    { "label": "4. Check my API keys", "type": "shell", "command": "make keys", "problemMatcher": [] },
-    { "label": "5. Triage my inbox folder (live lookups)", "type": "shell", "command": "make live", "problemMatcher": [] },
-    { "label": "6. Regenerate docs/demo", "type": "shell", "command": "make docs", "problemMatcher": [] },
+    {
+      "label": "1. Setup (create .venv, install dependencies)",
+      "type": "shell",
+      "command": "make setup",
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Run the tests",
+      "type": "shell",
+      "command": "make test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Demo: triage the sample emails (no API keys needed)",
+      "type": "shell",
+      "command": "make demo",
+      "problemMatcher": []
+    },
+    {
+      "label": "4. Check my API keys",
+      "type": "shell",
+      "command": "make keys",
+      "problemMatcher": []
+    },
+    {
+      "label": "5. Triage my inbox folder (live lookups)",
+      "type": "shell",
+      "command": "make live",
+      "problemMatcher": []
+    },
+    {
+      "label": "6. Regenerate docs/demo",
+      "type": "shell",
+      "command": "make docs",
+      "problemMatcher": []
+    },
     {
       "label": "7. Look up one indicator (live)",
       "type": "shell",
       "command": ".venv/bin/python -m phishtriage.lookup ${input:kind} '${input:indicator}'",
       "problemMatcher": []
+    },
+    {
+      "label": "8. Evaluate: download the real-email test data (about 130 MB, once)",
+      "type": "shell",
+      "command": "make eval-fetch",
+      "problemMatcher": []
+    },
+    {
+      "label": "9. Evaluate: run on the development half",
+      "type": "shell",
+      "command": "make eval-dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "10. Evaluate: run the held-out test half and write docs/evaluation.md",
+      "type": "shell",
+      "command": "make eval-test",
+      "problemMatcher": []
     }
   ],
   "inputs": [
-    { "id": "kind", "type": "pickString", "description": "What are you looking up?", "options": ["file", "url", "ip", "domain"], "default": "file" },
-    { "id": "indicator", "type": "promptString", "description": "Paste the file SHA-256, full URL, IP address or domain" }
+    {
+      "id": "kind",
+      "type": "pickString",
+      "description": "What are you looking up?",
+      "options": [
+        "file",
+        "url",
+        "ip",
+        "domain"
+      ],
+      "default": "file"
+    },
+    {
+      "id": "indicator",
+      "type": "promptString",
+      "description": "Paste the file SHA-256, full URL, IP address or domain"
+    }
   ]
 }
