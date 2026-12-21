@@ -15,3 +15,4 @@ Regenerate with `python scripts/generate_samples.py`.
 | 07 | Second report of the Microsoft campaign | malicious, grouped with 02 |
 | 08 | Genuine Microsoft sign-in notice (false-positive guard) | likely benign |
 | 09 | DocuSign phish forwarded to the SOC as an attached message | malicious |
+| 10 | HTML attachment whose script rebuilds a file in the browser (HTML smuggling) | suspicious |

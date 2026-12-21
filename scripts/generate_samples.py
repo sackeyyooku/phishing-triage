@@ -183,6 +183,23 @@ Content-Type: text/html; charset=utf-8
 --b9--
 """)
 
+# ------------------------------------------------------------------ 10 HTML smuggling attachment
+HTML_10 = (b'<html><body><p>Statement attached.</p><a href="https://docs-portal.test/open">Open statement</a>'
+           b'<script>var d=atob("U1lOVEhFVElD");var b=new Blob([d]);'
+           b'if(navigator.msSaveBlob){navigator.msSaveBlob(b,"Statement.txt");}</script></body></html>')
+write("10_html_smuggling_attachment.eml", """Received: from mail.docs-portal.test ([192.0.2.88]) by mx.example-corp.test; Fri, 13 Nov 2026 13:30:00 +0000
+Authentication-Results: mx.example-corp.test; spf=pass smtp.mailfrom=docs-portal.test; dkim=none; dmarc=pass header.from=docs-portal.test
+Return-Path: <share@docs-portal.test>
+From: Document Share <share@docs-portal.test>
+Reply-To: noreply@mailbox-help.test
+To: erin@example-corp.test
+Subject: Your statement
+Date: Fri, 13 Nov 2026 13:29:00 +0000
+Message-ID: <statement-0001@docs-portal.test>
+MIME-Version: 1.0
+""" + with_attachment("b10", "Your statement is attached. Open the file in your browser to view it.",
+                      "Statement_Q4.html", "text/html", HTML_10))
+
 # ------------------------------------------------------------------ recorded (synthetic) threat intelligence for demo mode
 sha = lambda data: hashlib.sha256(data).hexdigest()
 
@@ -233,6 +250,6 @@ Regenerate with `python scripts/generate_samples.py`.
 | 06 | CEO gift-card request (business email compromise) | suspicious |
 | 07 | Second report of the Microsoft campaign | malicious, grouped with 02 |
 | 08 | Genuine Microsoft sign-in notice (false-positive guard) | likely benign |
-| 09 | DocuSign phish forwarded to the SOC as an attached message | malicious |
+| 09 | DocuSign phish forwarded to the SOC as an attached message | malicious |\n| 10 | HTML attachment whose script rebuilds a file in the browser (HTML smuggling) | suspicious |
 """, encoding="utf-8")
 print("samples written:", len(list(OUT.glob("*.eml"))), "emails")
