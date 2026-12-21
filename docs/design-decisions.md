@@ -45,6 +45,24 @@ Running against the real services, not just fakes, changed the design in four pl
   confidence value, never the raw count.
 - **Confidence describes the verdict, not the threat.** A clean email with clean intelligence is now "high" confidence benign.
 
+## Findings from the real-email evaluation
+
+Running on 1,200 real emails (see `evaluation.md`) changed the tool in ways no synthetic test would have:
+
+- **A rule was right for the wrong reason.** The look-alike rule fired on 43% of phishing, mostly on `*.onmicrosoft.com` and `storage.googleapis.com`. Those are
+  Microsoft's and Google's own domains, abused for free tenants and hosting. They are now "shared infrastructure": never a look-alike, scored as a weak signal of their own.
+- **Weak rules were demoted by evidence.** Return-path mismatch, recipient-in-link and generic link-text mismatch fired as often on legitimate mail as on phishing, so their weights were cut.
+  A stricter rule keeps full weight when the link text shows a brand's real domain.
+- **The threshold moved from 35 to 20.** The dev ROC showed 35 caught almost nothing on email evidence alone. 20 is the lowest threshold with a dev false-positive rate of 2% or less,
+  and the held-out half confirmed it (1.3%).
+- **The headline number was flattered by the data.** Authentication results exist on all the phishing and none of the legitimate mail, so the report also shows the result without those rules.
+- **Attachment rules could not be exercised:** only 6 of 314 real phishing emails in the dev half carried an attachment. That is a property of the corpus, not a parser fault.
+
+## Findings from writing the threat model
+
+Three weaknesses were found and fixed (details in `threat-model.md`): one unparseable file aborted the whole batch; attacker-controlled subject text was copied into markdown unescaped; and a URL
+containing the recipient's address was still sent to VirusTotal as a lookup key. All three now have regression tests.
+
 ## Testing approach
 
 - Unit tests for every module; provider tests use API-shaped responses and a fake HTTP client.
@@ -57,6 +75,7 @@ Running against the real services, not just fakes, changed the design in four pl
 ## Known weaknesses
 
 - Live providers are verified on a small scale only, not at volume (see `live-verification.md`).
-- Weights, phrase lists and the brand list are starter values, not tuned on real traffic.
+- Weights, phrase lists and the brand list are starter values. They were tuned only on a public, partly artificial corpus (see `evaluation.md`).
+- No per-file time or memory limit, and no sandbox for parsing (threat model, item 1).
 - No redirect following, no attachment content analysis, weak coverage of link-free business email compromise.
 - The tiny public-suffix list can mis-group unusual domains.
