@@ -57,7 +57,7 @@ def test_confidence_describes_certainty_of_the_verdict(settings):
 
 
 def test_report_mentions_the_cap_only_when_it_applied(settings, samples):
-    cases, _, _ = triage(collect_files([samples]), settings, Enricher([], settings.limits), NOW)
+    cases, *_ = triage(collect_files([samples]), settings, Enricher([], settings.limits), NOW)
     by_subject = {c.parsed.subject: render_case_md(c) for c in cases}
     assert "capped at 100" in by_subject["Action required: your password expires in 24 hours"]
     assert "Total 53 points." in by_subject["You are due a tax refund"]

@@ -13,17 +13,19 @@ from tests.conftest import make_email
 EXPECTED = {
     "01_benign_newsletter": set(),
     "02_credential_phish_microsoft": {"AUTH_DMARC_FAIL", "AUTH_SPF_FAIL", "REPLYTO_MISMATCH", "BRAND_IMPERSONATION",
-                                      "LOOKALIKE_DOMAIN", "LINK_TEXT_MISMATCH", "URL_RECIPIENT_EMBEDDED",
+                                      "LOOKALIKE_DOMAIN", "LINK_TEXT_BRAND_MISMATCH", "URL_RECIPIENT_EMBEDDED",
                                       "URGENCY_LANGUAGE", "CREDENTIAL_LANGUAGE"},
     "03_hmrc_refund_phish": {"BRAND_IMPERSONATION", "URL_SHORTENER", "URGENCY_LANGUAGE", "CREDENTIAL_LANGUAGE",
                              "AUTH_SPF_SOFTFAIL"},
-    "04_invoice_html_attachment": {"ATTACH_HTML", "REPLYTO_MISMATCH", "RETURNPATH_MISMATCH", "URGENCY_LANGUAGE"},
+    "04_invoice_html_attachment": {"ATTACH_HTML", "ATTACH_HTML_CREDENTIAL_FORM", "REPLYTO_MISMATCH", "RETURNPATH_MISMATCH",
+                                   "URGENCY_LANGUAGE"},
     "05_macro_doc_attachment": {"ATTACH_MACRO", "REPLYTO_MISMATCH", "URGENCY_LANGUAGE"},
     "06_ceo_gift_cards": {"PAYMENT_LANGUAGE", "URGENCY_LANGUAGE", "REPLYTO_MISMATCH"},
     "07_credential_phish_microsoft_2": {"AUTH_DMARC_FAIL", "AUTH_SPF_FAIL", "BRAND_IMPERSONATION", "LOOKALIKE_DOMAIN",
                                         "URGENCY_LANGUAGE", "CREDENTIAL_LANGUAGE"},
     "08_legit_microsoft_notice": set(),
-    "09_reported_docusign_phish": {"AUTH_DMARC_FAIL", "BRAND_IMPERSONATION", "LOOKALIKE_DOMAIN", "LINK_TEXT_MISMATCH"},
+    "09_reported_docusign_phish": {"AUTH_DMARC_FAIL", "BRAND_IMPERSONATION", "LOOKALIKE_DOMAIN", "LINK_TEXT_BRAND_MISMATCH"},
+    "10_html_smuggling_attachment": {"ATTACH_HTML", "ATTACH_HTML_OBFUSCATION", "REPLYTO_MISMATCH"},
 }
 
 

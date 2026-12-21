@@ -29,7 +29,7 @@ def vt(kind, malicious, suspicious=0, indicator="x"):
 
 # ------------------------------------------------------------------ scoring
 @pytest.mark.parametrize("points,verdict,priority,hours", [
-    (0, "likely-benign", "P3", 72), (34, "likely-benign", "P3", 72), (35, "suspicious", "P2", 24),
+    (0, "likely-benign", "P3", 72), (19, "likely-benign", "P3", 72), (20, "suspicious", "P2", 24),
     (69, "suspicious", "P2", 24), (70, "malicious", "P1", 4), (400, "malicious", "P1", 4)])
 def test_thresholds_priority_and_sla(points, verdict, priority, hours, settings):
     a = assess([sig(points)] if points else [], [], settings, NOW)
@@ -67,7 +67,7 @@ def test_intel_completeness_flags(settings):
 # ------------------------------------------------------------------ pipeline over the samples
 def run_samples(settings, mode, samples):
     providers = [] if mode == "none" else cli.build_demo_providers()
-    return triage(collect_files([samples]), settings, Enricher(providers, settings.limits, Cache(None)), NOW)
+    return tuple(triage(collect_files([samples]), settings, Enricher(providers, settings.limits, Cache(None)), NOW)[:3])
 
 
 def verdicts(cases):
@@ -81,15 +81,16 @@ def test_email_signals_alone_triage_the_samples(settings, samples):
     assert v["New sign-in to your Microsoft account"][0] == "likely-benign"
     assert v["Action required: your password expires in 24 hours"] == ("malicious", 100)
     assert v["You are due a tax refund"] == ("suspicious", 53)
-    assert v["Invoice 8841"] == ("suspicious", 38)
+    assert v["Invoice 8841"] == ("suspicious", 60)
+    assert v["Your statement"] == ("suspicious", 35)
     assert v["Quick favour"] == ("suspicious", 38)
-    assert duplicates == [] and len(cases) == 9
+    assert duplicates == [] and len(cases) == 10
 
 
 def test_threat_intel_changes_the_outcome_for_attachments(settings, samples):
     cases, _, _ = run_samples(settings, "demo", samples)
     v = verdicts(cases)
-    assert v["Invoice 8841"] == ("malicious", 88)               # forced by a 12-engine file detection
+    assert v["Invoice 8841"] == ("malicious", 100)              # forced by a 12-engine file detection (raw 113, capped)
     assert v["Updated contract for signature"] == ("malicious", 88)
     assert v["Quick favour"] == ("suspicious", 38)              # nothing to look up: unchanged
 
@@ -106,7 +107,7 @@ def test_exact_and_same_message_id_duplicates_are_skipped(settings, samples, tmp
     shutil.copy(samples / "02_credential_phish_microsoft.eml", tmp_path / "b.eml")
     forwarded = (samples / "02_credential_phish_microsoft.eml").read_text().replace("alice@example-corp.test", "zed@example-corp.test")
     (tmp_path / "c.eml").write_text(forwarded)   # different bytes, same Message-ID
-    cases, duplicates, _ = triage(collect_files([tmp_path]), settings, Enricher([], settings.limits), NOW)
+    cases, duplicates, *_ = triage(collect_files([tmp_path]), settings, Enricher([], settings.limits), NOW)
     assert len(cases) == 1 and len(duplicates) == 2
 
 
@@ -115,7 +116,8 @@ def test_reports_defang_every_indicator(settings, samples, tmp_path):
     write_outputs(cases, duplicates, campaigns, settings, tmp_path, ("md", "json"), NOW)
     for path in [*tmp_path.glob("cases/*.md"), tmp_path / "queue.md"]:
         text = path.read_text(encoding="utf-8")
-        assert not re.search(r"https?://", text), path
+        urls = re.findall(r"https?://[^\s)>`]+", text)
+        assert all(u.startswith("https://attack.mitre.org/techniques/") for u in urls), (path, urls)   # docs links only
         assert not re.search(r"[A-Za-z0-9-]\.test\b", text), path
         assert not re.search(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", text), path
 
@@ -149,7 +151,7 @@ def test_demo_fixtures_match_what_the_samples_actually_contain(settings, samples
 def test_cli_demo_run_writes_the_queue(samples, tmp_path, capsys):
     code = cli.main(["triage", str(samples), "--mode", "demo", "--out", str(tmp_path), "--now", "2026-11-13T09:00:00Z"])
     out = capsys.readouterr().out
-    assert code == 0 and (tmp_path / "queue.md").exists() and "9 cases, 1 campaigns" in out
+    assert code == 0 and (tmp_path / "queue.md").exists() and "10 cases, 1 campaigns" in out
 
 
 def test_cli_live_mode_without_keys_fails_safely(samples, tmp_path, monkeypatch, capsys):
