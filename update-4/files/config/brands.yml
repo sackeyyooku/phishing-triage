@@ -1,0 +1,18 @@
+# Starter list of impersonation targets. `terms` are matched in the display name and sender local part;
+# `domains` are the legitimate sending domains (subdomains allowed); `labels` feed look-alike detection.
+# Extend it with the brands your organisation's users actually see.
+brands:
+  - {name: Microsoft, terms: [microsoft, office 365, microsoft 365, onedrive, sharepoint], domains: [microsoft.com, office.com, office365.com, microsoftonline.com, microsoftonline-p.com, outlook.com, live.com, sharepoint.com, onedrive.com, azure.com], labels: [microsoft, microsoftonline, office365]}
+  - {name: Google, terms: [google, gmail], domains: [google.com, gmail.com, googlemail.com, googleapis.com, googleusercontent.com], labels: [google]}
+  - {name: Apple, terms: [apple, icloud], domains: [apple.com, icloud.com], labels: [apple, icloud]}
+  - {name: Amazon, terms: [amazon], domains: [amazon.com, amazon.co.uk, amazonses.com], labels: [amazon]}
+  - {name: PayPal, terms: [paypal], domains: [paypal.com, paypal.co.uk, paypalobjects.com], labels: [paypal]}
+  - {name: DocuSign, terms: [docusign], domains: [docusign.com, docusign.net], labels: [docusign]}
+  - {name: DHL, terms: [dhl], domains: [dhl.com, dhl.co.uk, dhl.de], labels: [dhl]}
+  - {name: HMRC, terms: [hmrc, hm revenue], domains: [hmrc.gov.uk, gov.uk], labels: [hmrc]}
+  - {name: DVLA, terms: [dvla], domains: [dvla.gov.uk, gov.uk], labels: [dvla]}
+  - {name: NHS, terms: [nhs], domains: [nhs.uk, nhs.net], labels: [nhs]}
+  - {name: Royal Mail, terms: [royal mail], domains: [royalmail.com], labels: [royalmail]}
+  - {name: Barclays, terms: [barclays], domains: [barclays.co.uk, barclays.com], labels: [barclays]}
+  - {name: HSBC, terms: [hsbc], domains: [hsbc.co.uk, hsbc.com], labels: [hsbc]}
+  - {name: Lloyds Bank, terms: [lloyds], domains: [lloydsbank.co.uk, lloydsbank.com, lloydsbankinggroup.com], labels: [lloydsbank, lloyds]}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+.cache/
+cases/
+build/
+# Secrets: never commit real keys
+.env
+# Reported emails can contain personal data and live malicious content
+inbox/*
+!inbox/.gitkeep
+cases-demo/

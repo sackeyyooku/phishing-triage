@@ -73,10 +73,16 @@
       "comment": "PT-FA6F63B0C1, PT-9067E53F71, PT-FDE34D790B"
     },
     {
-      "techniqueID": "T1656",
+      "techniqueID": "T1684.001",
       "score": 5,
       "color": "#1f77d0",
       "comment": "PT-FA6F63B0C1, PT-9067E53F71, PT-D70E1C1254, PT-FDE34D790B, PT-ADCB4F8C34"
+    },
+    {
+      "techniqueID": "T1684.002",
+      "score": 3,
+      "color": "#1f77d0",
+      "comment": "PT-FA6F63B0C1, PT-FDE34D790B, PT-ADCB4F8C34"
     }
   ]
 }

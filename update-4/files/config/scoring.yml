@@ -1,0 +1,102 @@
+# Transparent, additive scoring. Every rule has a weight here; each rule counts at most once per email.
+# Tune these numbers against your own false-positive and false-negative history.
+thresholds:
+  malicious: 70      # score >= this  -> malicious   (P1)
+  suspicious: 20     # score >= this  -> suspicious  (P2); below -> likely-benign (P3). Chosen from the
+                     # development ROC as the lowest threshold with a false-positive rate of 2% or less
+                     # (see docs/evaluation.md); it was 35 before real data showed that was too conservative.
+
+sla_hours:           # time allowed to work the case, in calendar hours
+  P1: 4
+  P2: 24
+  P3: 72
+
+limits:              # indicators enriched per email (protects free-tier quotas)
+  max_urls: 3
+  max_domains: 3
+  max_files: 3
+  max_ips: 2
+
+tiers:               # how many engines / what confidence counts as "high"
+  vt_url_high: 3
+  vt_file_high: 5
+  vt_file_force: 10  # at least this many engines flag an attachment -> verdict forced to malicious
+  abuse_high: 75
+  abuse_medium: 25
+
+weights:
+  # --- sender and authentication
+  AUTH_DMARC_FAIL: 15
+  AUTH_SPF_FAIL: 10
+  AUTH_SPF_SOFTFAIL: 5
+  AUTH_DKIM_FAIL: 5
+  REPLYTO_MISMATCH: 10
+  RETURNPATH_MISMATCH: 2            # weak: mailing lists and bulk senders legitimately differ
+  BRAND_IMPERSONATION: 20
+  LOOKALIKE_DOMAIN: 25
+  # --- links
+  LINK_TEXT_MISMATCH: 8             # weak alone: legitimate newsletters use tracking redirects
+  LINK_TEXT_BRAND_MISMATCH: 20      # the link text shows a brand's real domain but the link goes elsewhere
+  URL_SHORTENER: 8
+  URL_IP_HOST: 15
+  URL_PUNYCODE: 12
+  URL_USERINFO: 15
+  URL_RECIPIENT_EMBEDDED: 2         # weak: legitimate unsubscribe and tracking links do this too
+  URL_SHARED_HOSTING: 8             # link hosted on a service anyone can publish on
+  SENDER_SHARED_INFRASTRUCTURE: 10  # sender uses a free tenant or hosting domain, not a domain of its own
+  DISPLAY_NAME_EMAIL_SPOOF: 15      # display name contains an address on a different domain
+  # --- language
+  URGENCY_LANGUAGE: 8
+  CREDENTIAL_LANGUAGE: 12
+  PAYMENT_LANGUAGE: 20
+  # --- attachments
+  ATTACH_HTML: 15
+  ATTACH_HTML_CREDENTIAL_FORM: 25   # an HTML attachment that contains a password field
+  ATTACH_HTML_OBFUSCATION: 10       # two or more of atob, eval, Blob, msSaveBlob... in an attachment's script
+  ATTACH_EXECUTABLE: 30
+  ATTACH_MACRO: 20
+  ATTACH_DOUBLE_EXTENSION: 25
+  ATTACH_ARCHIVE: 10
+  # --- threat intelligence (highest tier per family counts)
+  INTEL_VT_URL_HIGH: 40
+  INTEL_VT_URL_LOW: 20
+  INTEL_VT_URL_SUSPICIOUS: 10
+  INTEL_VT_FILE_HIGH: 50
+  INTEL_VT_FILE_LOW: 25
+  INTEL_URLSCAN_MALICIOUS: 35
+  INTEL_ABUSEIPDB_HIGH: 25
+  INTEL_ABUSEIPDB_MEDIUM: 10
+
+shorteners:
+  - bit.ly
+  - tinyurl.com
+  - t.co
+  - goo.gl
+  - is.gd
+  - ow.ly
+  - buff.ly
+  - rebrand.ly
+  - cutt.ly
+  - shorturl.at
+
+# Services anyone can publish or send from. Brands own none of these, so they are never "look-alikes", and a link or
+# sender here is weak evidence (attackers use free tenants and hosting) but never proof.
+shared_infrastructure:
+  - onmicrosoft.com
+  - storage.googleapis.com
+  - storage.cloud.google.com
+  - firebaseapp.com
+  - web.app
+  - pages.dev
+  - workers.dev
+  - weebly.com
+  - wixsite.com
+  - blogspot.com
+  - herokuapp.com
+  - vercel.app
+  - netlify.app
+  - glitch.me
+  - github.io
+  - 000webhostapp.com
+  - ipfs.io
+  - amazonaws.com

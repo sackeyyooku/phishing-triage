@@ -39,7 +39,7 @@ def test_benign_mail_is_never_mapped(settings, samples):
 
 def test_credential_phish_maps_to_link_impersonation_and_infrastructure(settings, samples):
     case = by_subject(cases_for(settings, samples))["Action required: your password expires in 24 hours"]
-    assert ids(case) == {"T1566.002", "T1204.001", "T1598.003", "T1656", "T1583.001"}
+    assert ids(case) == {"T1566.002", "T1204.001", "T1598.003", "T1684.001", "T1684.002", "T1583.001"}
 
 
 def test_html_attachment_with_a_password_form_maps_to_attachment_techniques(settings, samples):
@@ -52,7 +52,7 @@ def test_html_smuggling_is_mapped_from_script_obfuscation(settings, samples):
 
 
 def test_link_free_business_email_compromise_maps_only_to_impersonation(settings, samples):
-    assert ids(by_subject(cases_for(settings, samples))["Quick favour"]) == {"T1656"}
+    assert ids(by_subject(cases_for(settings, samples))["Quick favour"]) == {"T1684.001"}
 
 
 def test_every_mapped_technique_says_why(settings, samples):
@@ -82,3 +82,16 @@ def test_navigator_layer_counts_cases_per_technique(settings, samples):
     by_id = {t["techniqueID"]: t for t in layer["techniques"]}
     assert by_id["T1566.002"]["score"] >= 2 and by_id["T1566.002"]["color"] == "#1f77d0"
     assert layer_json(cases, settings) == layer_json(cases, settings)         # deterministic
+
+
+# IDs that ATT&CK v19 revoked. Each was once correct, and each silently stops highlighting in Navigator.
+REVOKED_IN_V19 = {"T1656": "T1684.001", "T1672": "T1684.002", "T1070.001": "T1685.005", "T1562.001": "T1685"}
+
+
+def test_no_revoked_technique_ids_are_mapped(settings):
+    used = set(settings.attack_techniques)
+    assert not used & set(REVOKED_IN_V19), {t: REVOKED_IN_V19[t] for t in used & set(REVOKED_IN_V19)}
+
+
+def test_email_spoofing_follows_failed_sender_authentication(settings):
+    assert {t["id"] for t in map_techniques({"AUTH_DMARC_FAIL"}, False, "suspicious", settings)} == {"T1684.002"}
