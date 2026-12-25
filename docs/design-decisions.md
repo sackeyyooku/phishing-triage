@@ -58,13 +58,6 @@ Running on 1,200 real emails (see `evaluation.md`) changed the tool in ways no s
 - **The headline number was flattered by the data.** Authentication results exist on all the phishing and none of the legitimate mail, so the report also shows the result without those rules.
 - **Attachment rules could not be exercised:** only 6 of 314 real phishing emails in the dev half carried an attachment. That is a property of the corpus, not a parser fault.
 
-## An ATT&CK mapping error that only the visual check caught
-
-The first version mapped brand impersonation to T1656 and I stated that every ID had been verified. It had not: ATT&CK v19 revoked T1656 and reissued it as
-T1684.001 (Social Engineering: Impersonation), and the page I had read was stale. The error surfaced only when the Navigator layer was imported and one
-expected technique stayed uncoloured. The mapping now uses T1684.001, adds T1684.002 (Email Spoofing) for failed sender authentication, and a test refuses
-known-revoked IDs. Lesson: confirm a mapping by looking at it in Navigator, not only by reading documentation.
-
 ## Findings from writing the threat model
 
 Three weaknesses were found and fixed (details in `threat-model.md`): one unparseable file aborted the whole batch; attacker-controlled subject text was copied into markdown unescaped; and a URL
